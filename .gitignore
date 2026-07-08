@@ -1,0 +1,31 @@
+# Dependencias
+node_modules/
+
+# Reportes y resultados de ejecución
+reports/
+allure-results/
+allure-report/
+playwright-report/
+test-results/
+
+# Variables de entorno locales (usar .env.example como plantilla)
+.env
+
+# Binarios / artefactos pesados (la APK se descarga aparte, ver README)
+*.apk
+*.ipa
+*.app
+
+# Logs y temporales
+*.log
+logs/
+.tmp/
+
+# Enunciado local de la prueba (no forma parte del entregable)
+Prueba Técnica*.md
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

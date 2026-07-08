@@ -1,0 +1,43 @@
+{
+  "name": "qa-automation-avl",
+  "version": "1.0.0",
+  "description": "Prueba técnica QA Automation — suites de pruebas móvil (Appium/WebdriverIO), API (Playwright + JSON Schema) y eventos Kafka (kafkajs)",
+  "private": true,
+  "scripts": {
+    "test:api": "playwright test --config=api-tests/playwright.config.js",
+    "report:api": "playwright show-report reports/api-report",
+    "test:mobile": "wdio run mobile-tests/wdio.conf.js",
+    "test:mobile:login": "wdio run mobile-tests/wdio.conf.js --spec mobile-tests/specs/login.spec.js",
+    "report:mobile": "allure generate reports/allure-results --clean -o reports/allure-report && allure open reports/allure-report",
+    "setup:appium-driver": "appium driver install uiautomator2",
+    "appium:doctor": "appium driver doctor uiautomator2",
+    "kafka:up": "docker compose up -d",
+    "kafka:down": "docker compose down",
+    "test:events": "node --test event-tests/specs/telemetry.spec.js",
+    "test": "npm run test:api"
+  },
+  "keywords": [
+    "qa",
+    "automation",
+    "appium",
+    "webdriverio",
+    "playwright",
+    "kafka"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@wdio/allure-reporter": "^9.29.1",
+    "@wdio/appium-service": "^9.29.1",
+    "@wdio/cli": "^9.29.1",
+    "@wdio/local-runner": "^9.29.1",
+    "@wdio/mocha-framework": "^9.29.1",
+    "@wdio/spec-reporter": "^9.29.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "allure-commandline": "^2.43.0",
+    "appium": "^3.5.2",
+    "dotenv": "^17.4.2",
+    "kafkajs": "^2.2.4"
+  }
+}

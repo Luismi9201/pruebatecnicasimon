@@ -1,0 +1,17 @@
+# Kafka local ligero en modo KRaft (sin ZooKeeper) para la suite de eventos.
+# La imagen oficial de Apache trae configuración single-node lista para
+# desarrollo local: broker accesible en localhost:9092.
+#
+#   Levantar:  npm run kafka:up      (docker compose up -d)
+#   Apagar:    npm run kafka:down    (docker compose down)
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: qa-kafka
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
