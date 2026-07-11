@@ -37,6 +37,7 @@
     "ajv-formats": "^3.0.1",
     "allure-commandline": "^2.43.0",
     "appium": "^3.5.2",
+    "appium-uiautomator2-driver": "^8.1.0",
     "dotenv": "^17.4.2",
     "kafkajs": "^2.2.4"
   }

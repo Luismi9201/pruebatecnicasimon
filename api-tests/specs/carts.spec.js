@@ -50,7 +50,7 @@ test.describe('Carritos - POST /carts/add', () => {
     // Coherencia aritmética: total >= discountedTotal
     expect(body.total).toBeGreaterThanOrEqual(body.discountedTotal);
 
-    expect(elapsedMs, `SLA violado: ${elapsedMs}ms >= ${env.slaMs}ms`).toBeLessThan(env.slaMs);
+    expect(elapsedMs, `SLA violado: respuesta ${elapsedMs}ms (límite ${env.slaMs}ms)`).toBeLessThan(env.slaMs);
   });
 
   test('carrito con producto inexistente: la API no debe aceptar datos corruptos silenciosamente', async () => {

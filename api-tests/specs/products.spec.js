@@ -6,7 +6,7 @@
 const { test, expect } = require('@playwright/test');
 const env = require('../config/env');
 const { validateSchema, timedRequest } = require('../config/helpers');
-const { buildTelemetryProduct, buildProductUpdate } = require('../config/data-factory');
+const { buildDemoProduct, buildProductUpdate } = require('../config/data-factory');
 const {
   productSchema,
   productCreatedSchema,
@@ -38,11 +38,11 @@ test.describe('Productos - contrato y mutaciones', () => {
     expect(valid, `contrato de producto inválido: ${errors}`).toBe(true);
     expect(body.id).toBe(1);
 
-    expect(elapsedMs, `SLA violado: ${elapsedMs}ms >= ${env.slaMs}ms`).toBeLessThan(env.slaMs);
+    expect(elapsedMs, `SLA violado: respuesta ${elapsedMs}ms (límite ${env.slaMs}ms)`).toBeLessThan(env.slaMs);
   });
 
   test('POST /products/add: creación con payload dinámico devuelve 201 y eco íntegro', async () => {
-    const payload = buildTelemetryProduct();
+    const payload = buildDemoProduct();
 
     const { response, elapsedMs } = await timedRequest(() =>
       api.post('/products/add', { data: payload })
@@ -61,7 +61,7 @@ test.describe('Productos - contrato y mutaciones', () => {
     expect(body.category).toBe(payload.category);
     expect(body.id).toBeGreaterThan(0);
 
-    expect(elapsedMs, `SLA violado: ${elapsedMs}ms >= ${env.slaMs}ms`).toBeLessThan(env.slaMs);
+    expect(elapsedMs, `SLA violado: respuesta ${elapsedMs}ms (límite ${env.slaMs}ms)`).toBeLessThan(env.slaMs);
   });
 
   test('PUT /products/1: actualización parcial devuelve 200 y recurso fusionado', async () => {
@@ -83,7 +83,7 @@ test.describe('Productos - contrato y mutaciones', () => {
     expect(body.price).toBe(update.price);
     expect(body.description.length).toBeGreaterThan(0);
 
-    expect(elapsedMs, `SLA violado: ${elapsedMs}ms >= ${env.slaMs}ms`).toBeLessThan(env.slaMs);
+    expect(elapsedMs, `SLA violado: respuesta ${elapsedMs}ms (límite ${env.slaMs}ms)`).toBeLessThan(env.slaMs);
   });
 
   test('GET /products/0: recurso inexistente responde 404 con mensaje', async () => {

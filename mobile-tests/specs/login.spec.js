@@ -17,10 +17,13 @@ describe('Inicio de sesión (SauceLabs My Demo App)', () => {
   });
 
   it('rechaza credenciales inválidas mostrando el mensaje de error', async () => {
+    // Hallazgo (ver AI_USAGE.md): la app no valida contra un backend real;
+    // cualquier usuario no vacío entra sin error. El único caso negativo
+    // real es la cuenta de demo documentada en pantalla como "locked out".
     await loginScreen.login(users.invalid);
 
     const error = await loginScreen.getCredentialsErrorText();
-    expect(error.toLowerCase()).toContain('do not match any user');
+    expect(error.toLowerCase()).toContain('locked out');
   });
 
   it('valida campos obligatorios al enviar el formulario vacío', async () => {

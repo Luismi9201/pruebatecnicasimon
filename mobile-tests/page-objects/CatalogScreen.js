@@ -13,8 +13,29 @@ class CatalogScreen extends AppScreen {
     };
   }
 
+  /**
+   * Espera el catálogo descartando diálogos de sistema en el mismo loop.
+   * Evita waitForDisplayed anidados (que quemaban timeout aunque el catálogo
+   * ya estuviera listo detrás del diálogo).
+   */
   async waitForScreen() {
-    await this.waitForVisible(this.selectors.screenTitle);
+    const timeout = browser.options.waitforTimeout;
+    await browser.waitUntil(
+      async () => {
+        const dontShowAgain = await $('android=new UiSelector().text("Don\'t Show Again")');
+        if (await dontShowAgain.isDisplayed().catch(() => false)) {
+          await dontShowAgain.click();
+          return false;
+        }
+        const title = await $(this.selectors.screenTitle);
+        return title.isDisplayed().catch(() => false);
+      },
+      {
+        timeout,
+        interval: 750,
+        timeoutMsg: `El catálogo ("Products") no fue visible tras ${timeout}ms (¿diálogo de sistema bloqueando?)`,
+      }
+    );
     await this.waitForVisible(this.selectors.productTitles);
   }
 
@@ -29,11 +50,15 @@ class CatalogScreen extends AppScreen {
     return titles[index].getText();
   }
 
-  /** Abre el detalle del producto en la posición `index` */
+  /**
+   * Abre el detalle del producto en la posición `index`.
+   * Verificado con page source real: titleTV tiene clickable="false"; el
+   * click de navegación está en productIV (la imagen), no en el título.
+   */
   async openProduct(index = 0) {
     await this.waitForScreen();
-    const titles = await $$(this.selectors.productTitles);
-    await titles[index].click();
+    const images = await $$(this.selectors.productImages);
+    await images[index].click();
   }
 }
 

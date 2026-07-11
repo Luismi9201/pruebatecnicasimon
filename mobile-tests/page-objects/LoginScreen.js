@@ -2,14 +2,15 @@ const AppScreen = require('./AppScreen');
 
 /**
  * Pantalla de inicio de sesión.
- * Localizadores: accessibility ids oficiales de la app + resource-ids para
- * los mensajes de error (verificables con Appium Inspector).
+ * Localizadores verificados con un dump real de uiautomator (ver AI_USAGE.md):
+ * los campos de texto NO tienen accessibility id en esta app, solo resource-id;
+ * el botón de login sí expone content-desc.
  */
 class LoginScreen extends AppScreen {
   get selectors() {
     return {
-      usernameInput: this.byAccessibility('Username input field'),
-      passwordInput: this.byAccessibility('Password input field'),
+      usernameInput: this.byId('nameET'),
+      passwordInput: this.byId('passwordET'),
       loginButton: this.byAccessibility('Tap to login with given credentials'),
       usernameError: this.byId('nameErrorTV'),
       passwordError: this.byId('passwordErrorTV'),

@@ -1,37 +1,82 @@
 /**
  * Fábrica de datos dinámicos (aislamiento de datos de prueba).
- * Cada ejecución genera payloads únicos para evitar acoplamiento entre tests
- * y detectar problemas de idempotencia en el backend.
+ * Los nombres y categorías se alinean con el catálogo de SauceLabs My Demo App
+ * (misma app bajo prueba en la suite móvil). Cada ejecución genera payloads
+ * únicos para evitar acoplamiento entre tests.
+ *
+ * Nota: el carrito usa IDs de DummyJSON (la API pública de la capa API);
+ * el naming del resto refleja la tienda demo.
  */
 
-/** Producto de telemetría IoT con nombre único por ejecución. */
-function buildTelemetryProduct() {
+/** Catálogo de referencia inspirado en My Demo App (SauceLabs). */
+const DEMO_CATALOG = [
+  {
+    title: 'Sauce Labs Backpack',
+    description: 'Mochila resistente para uso diario; producto estrella del catálogo demo',
+    category: 'accessories',
+  },
+  {
+    title: 'Sauce Labs Bike Light',
+    description: 'Luz LED para bicicleta; accesorio del catálogo My Demo App',
+    category: 'accessories',
+  },
+  {
+    title: 'Sauce Labs Bolt T-Shirt',
+    description: 'Camiseta de algodón con estampado Bolt; línea de apparel demo',
+    category: 'apparel',
+  },
+  {
+    title: 'Sauce Labs Fleece Jacket',
+    description: 'Chaqueta polar ligera; producto de temporada del catálogo demo',
+    category: 'apparel',
+  },
+  {
+    title: 'Sauce Labs Onesie',
+    description: 'Enterizo infantil; ítem del catálogo My Demo App',
+    category: 'apparel',
+  },
+  {
+    title: 'Test.allTheThings() T-Shirt (Red)',
+    description: 'Camiseta roja clásica del catálogo SauceLabs My Demo App',
+    category: 'apparel',
+  },
+];
+
+function pickDemoProduct() {
+  return DEMO_CATALOG[Math.floor(Math.random() * DEMO_CATALOG.length)];
+}
+
+/** Producto nuevo alineado al catálogo de la tienda demo (POST /products/add). */
+function buildDemoProduct() {
+  const base = pickDemoProduct();
   const runId = Date.now();
   return {
-    title: `GPS Tracker AVL-${runId}`,
-    description: 'Dispositivo de rastreo vehicular con reporte en tiempo real',
-    price: Number((Math.random() * 200 + 50).toFixed(2)),
-    category: 'iot-devices',
+    title: `${base.title} #${runId}`,
+    description: base.description,
+    price: Number((Math.random() * 50 + 7.99).toFixed(2)),
+    category: base.category,
     stock: Math.floor(Math.random() * 100) + 1,
   };
 }
 
-/** Actualización parcial de producto con valores únicos. */
+/** Actualización parcial con naming de la tienda demo (PUT /products/:id). */
 function buildProductUpdate() {
+  const base = pickDemoProduct();
   return {
-    title: `Tracker actualizado ${Date.now()}`,
-    price: Number((Math.random() * 500 + 100).toFixed(2)),
+    title: `${base.title} (updated ${Date.now()})`,
+    price: Number((Math.random() * 40 + 9.99).toFixed(2)),
   };
 }
 
 /**
- * Carrito con productos y cantidades aleatorias.
+ * Carrito con cantidades aleatorias.
  * Devuelve también los agregados esperados para asertar consistencia.
+ * Los `id` son de DummyJSON (requisito de esa API).
  */
 function buildCartPayload() {
   const products = [
-    { id: 144, quantity: Math.floor(Math.random() * 3) + 1 },
-    { id: 98, quantity: Math.floor(Math.random() * 3) + 1 },
+    { id: 1, quantity: Math.floor(Math.random() * 3) + 1 },
+    { id: 2, quantity: Math.floor(Math.random() * 3) + 1 },
   ];
   return {
     payload: { userId: 1, products },
@@ -42,4 +87,4 @@ function buildCartPayload() {
   };
 }
 
-module.exports = { buildTelemetryProduct, buildProductUpdate, buildCartPayload };
+module.exports = { buildDemoProduct, buildProductUpdate, buildCartPayload };

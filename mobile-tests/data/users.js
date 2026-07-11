@@ -8,8 +8,12 @@ module.exports = {
     username: 'bod@example.com',
     password: '10203040',
   },
+  // La app no valida credenciales contra un backend real: cualquier usuario
+  // no vacío que no esté en la lista de demo entra sin error (verificado
+  // ejecutando la suite, ver AI_USAGE.md). El único caso negativo real es
+  // esta cuenta, documentada en pantalla como "(locked out)".
   invalid: {
-    username: 'usuario.inexistente@example.com',
-    password: 'clave-incorrecta',
+    username: 'alice@example.com',
+    password: '10203040',
   },
 };

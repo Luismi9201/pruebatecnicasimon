@@ -7,10 +7,10 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env') });
 
 module.exports = {
-  baseUrl: process.env.API_BASE_URL || 'https://dummyjson.com',
+  baseUrl: process.env.API_BASE_URL ,
   credentials: {
-    username: process.env.API_USER || 'emilys',
-    password: process.env.API_PASSWORD || 'emilyspass',
+    username: process.env.API_USER ,
+    password: process.env.API_PASSWORD ,
   },
   // SLA de rendimiento exigido: respuesta < 1.5 s
   slaMs: Number(process.env.SLA_MS) || 1500,

@@ -22,12 +22,18 @@ class AppScreen {
     return `android=new UiSelector().text("${text}")`;
   }
 
-  /** Espera dinámica explícita: visible antes de interactuar */
-  async waitForVisible(selector, timeout = 15000) {
+  /**
+   * Espera dinámica explícita: visible antes de interactuar.
+   * Sin timeout explícito, hereda el waitforTimeout global de wdio.conf.js
+   * en vez de un valor propio, para que un solo ajuste (p. ej. por hardware
+   * con RAM limitada) se aplique a toda la suite de forma consistente.
+   */
+  async waitForVisible(selector, timeout) {
+    const effectiveTimeout = timeout ?? browser.options.waitforTimeout;
     const el = await $(selector);
     await el.waitForDisplayed({
-      timeout,
-      timeoutMsg: `El elemento "${selector}" no fue visible tras ${timeout}ms`,
+      timeout: effectiveTimeout,
+      timeoutMsg: `El elemento "${selector}" no fue visible tras ${effectiveTimeout}ms`,
     });
     return el;
   }
@@ -48,7 +54,7 @@ class AppScreen {
     return el.getText();
   }
 
-  async isVisible(selector, timeout = 15000) {
+  async isVisible(selector, timeout) {
     try {
       await this.waitForVisible(selector, timeout);
       return true;
@@ -58,11 +64,33 @@ class AppScreen {
   }
 
   /**
-   * Reinicia la app para aislar el estado entre specs
-   * (cada prueba parte de un estado conocido, sin datos residuales).
+   * Descarta el diálogo nativo "Android App Compatibility" (emuladores 16 KB)
+   * y similares. Solo pulsa botones conocidos de ese aviso para no interferir
+   * con otros diálogos de la app bajo prueba.
+   */
+  async dismissSystemDialogIfPresent(timeout = 1500) {
+    try {
+      const dontShowAgain = await $('android=new UiSelector().text("Don\'t Show Again")');
+      await dontShowAgain.waitForDisplayed({ timeout });
+      await dontShowAgain.click();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Reinicia la app para aislar el estado entre specs.
+   * clearApp evita residuales de sesión anterior (carrito, login, flags de UI)
+   * que hacen flaky el primer wait del catálogo entre archivos de spec.
    */
   async relaunchApp() {
     await driver.terminateApp(AppScreen.PACKAGE);
+    try {
+      await driver.execute('mobile: clearApp', { appId: AppScreen.PACKAGE });
+    } catch {
+      // clearApp no está en todos los drivers/versiones; terminate+activate basta
+    }
     await driver.activateApp(AppScreen.PACKAGE);
   }
 
